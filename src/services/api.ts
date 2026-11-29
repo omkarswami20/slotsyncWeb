@@ -1,0 +1,162 @@
+import {
+  createApi,
+  fetchBaseQuery,
+  type BaseQueryFn,
+  type FetchArgs,
+  type FetchBaseQueryError,
+} from '@reduxjs/toolkit/query/react';
+import type { Application, ApiError, ApplicationStatus, User, UsersPage } from '../types';
+
+// The API lives on its own origin. An empty VITE_API_URL means "same origin" (e.g. behind a proxy).
+const API_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '');
+
+interface ErrorBody {
+  error?: {
+    code?: string;
+    message?: string;
+    details?: { field: string; message: string }[];
+  };
+}
+
+export function toApiError(error: FetchBaseQueryError): ApiError {
+  if (error.status === 'FETCH_ERROR' || error.status === 'TIMEOUT_ERROR') {
+    return {
+      status: 0,
+      code: 'NETWORK',
+      message: 'Cannot reach the server. Check your connection and try again.',
+      fieldErrors: {},
+    };
+  }
+  const body = (typeof error.data === 'object' ? error.data : null) as ErrorBody | null;
+  const fieldErrors: Record<string, string> = {};
+  for (const d of body?.error?.details ?? []) {
+    if (d.field && !fieldErrors[d.field]) fieldErrors[d.field] = d.message;
+  }
+  return {
+    status: typeof error.status === 'number' ? error.status : 500,
+    code: body?.error?.code ?? 'ERROR',
+    message: body?.error?.message ?? 'Something went wrong.',
+    fieldErrors,
+  };
+}
+
+// credentials: 'include' is what lets the browser send the HttpOnly session cookie to the API
+// on a different origin (the API must answer with CORS and Access-Control-Allow-Credentials).
+const rawBaseQuery = fetchBaseQuery({
+  baseUrl: `${API_URL}/api/v1`,
+  credentials: 'include',
+});
+
+const baseQuery: BaseQueryFn<string | FetchArgs, unknown, ApiError> = async (
+  args,
+  api,
+  extraOptions,
+) => {
+  const result = await rawBaseQuery(args, api, extraOptions);
+  if (result.error) return { error: toApiError(result.error) };
+  return { data: result.data, meta: result.meta };
+};
+
+export const api = createApi({
+  reducerPath: 'api',
+  baseQuery,
+  tagTypes: ['Me', 'Users', 'MyApplications', 'Applications'],
+  refetchOnFocus: true, // re-check the session when the tab regains focus
+  refetchOnReconnect: true,
+  endpoints: (build) => ({
+    /* ---------- auth ---------- */
+    getMe: build.query<User, void>({
+      query: () => '/auth/me',
+      transformResponse: (r: { user: User }) => r.user,
+      providesTags: ['Me'],
+    }),
+    login: build.mutation<User, { email: string; password: string }>({
+      query: (body) => ({ url: '/auth/login', method: 'POST', body }),
+      transformResponse: (r: { user: User }) => r.user,
+    }),
+    register: build.mutation<User, { fullName: string; email: string; password: string }>({
+      query: (body) => ({ url: '/auth/register', method: 'POST', body }),
+      transformResponse: (r: { user: User }) => r.user,
+    }),
+    logout: build.mutation<void, void>({
+      query: () => ({ url: '/auth/logout', method: 'POST' }),
+    }),
+    updateProfile: build.mutation<User, { fullName: string }>({
+      query: (body) => ({ url: '/auth/me', method: 'PATCH', body }),
+      transformResponse: (r: { user: User }) => r.user,
+      invalidatesTags: ['Me'],
+    }),
+    changePassword: build.mutation<void, { currentPassword: string; newPassword: string }>({
+      query: (body) => ({ url: '/auth/change-password', method: 'POST', body }),
+    }),
+
+    /* ---------- consultant applications (customer) ---------- */
+    myApplications: build.query<Application[], void>({
+      query: () => '/consultant-applications/mine',
+      transformResponse: (r: { applications: Application[] }) => r.applications,
+      providesTags: ['MyApplications'],
+    }),
+    apply: build.mutation<Application, { headline: string; bio: string }>({
+      query: (body) => ({
+        url: '/consultant-applications',
+        method: 'POST',
+        body,
+      }),
+      transformResponse: (r: { application: Application }) => r.application,
+      invalidatesTags: ['MyApplications', 'Applications'],
+    }),
+
+    /* ---------- admin ---------- */
+    adminUsers: build.query<UsersPage, { page: number; limit: number }>({
+      query: ({ page, limit }) => `/admin/users?page=${page}&limit=${limit}`,
+      providesTags: ['Users'],
+    }),
+    suspendUser: build.mutation<void, string>({
+      query: (id) => ({ url: `/admin/users/${id}/suspend`, method: 'POST' }),
+      invalidatesTags: ['Users'],
+    }),
+    unsuspendUser: build.mutation<void, string>({
+      query: (id) => ({ url: `/admin/users/${id}/unsuspend`, method: 'POST' }),
+      invalidatesTags: ['Users'],
+    }),
+    adminApplications: build.query<Application[], ApplicationStatus>({
+      query: (status) => `/admin/consultant-applications?status=${status}`,
+      transformResponse: (r: { applications: Application[] }) => r.applications,
+      providesTags: ['Applications'],
+    }),
+    approveApplication: build.mutation<void, string>({
+      query: (id) => ({
+        url: `/admin/consultant-applications/${id}/approve`,
+        method: 'POST',
+      }),
+      invalidatesTags: ['Applications', 'Users'],
+    }),
+    rejectApplication: build.mutation<void, string>({
+      query: (id) => ({
+        url: `/admin/consultant-applications/${id}/reject`,
+        method: 'POST',
+      }),
+      invalidatesTags: ['Applications'],
+    }),
+  }),
+});
+
+/** Put the freshly logged-in user straight into the cache, so no extra /me round trip is needed. */
+export const setCurrentUser = (user: User) => api.util.upsertQueryData('getMe', undefined, user);
+
+export const {
+  useGetMeQuery,
+  useLoginMutation,
+  useRegisterMutation,
+  useLogoutMutation,
+  useUpdateProfileMutation,
+  useChangePasswordMutation,
+  useMyApplicationsQuery,
+  useApplyMutation,
+  useAdminUsersQuery,
+  useSuspendUserMutation,
+  useUnsuspendUserMutation,
+  useAdminApplicationsQuery,
+  useApproveApplicationMutation,
+  useRejectApplicationMutation,
+} = api;

@@ -1,0 +1,71 @@
+# SlotsyncWeb
+
+The web app for SlotSync: **React 19, TypeScript, Vite, React Router and Redux Toolkit with RTK Query**.
+It talks to the separate **SlotsyncApi** backend over HTTP using CORS and an `HttpOnly` session cookie.
+
+## What it does
+
+- Sign up, log in, log out, edit profile, change password.
+- Role-aware dashboard: customers can apply to become consultants, admins review applications and suspend or unsuspend users.
+- Light and dark theme, responsive layout, form validation, toasts, loading skeletons.
+
+## How the API integration works (RTK Query)
+
+All server communication is one RTK Query API slice, `src/services/api.ts`:
+
+- **`fetchBaseQuery` with `credentials: 'include'`** so the browser sends the session cookie to the API on another origin.
+- A thin base-query wrapper turns every failure into one `ApiError` shape (`status`, `code`, `message`, per-field errors), so pages never parse raw errors.
+- **Typed endpoints** for every API route, generating hooks such as `useGetMeQuery`, `useLoginMutation`, `useAdminUsersQuery`.
+- **Tag-based cache invalidation**: approving an application invalidates `Applications` and `Users`, so the open lists refresh themselves with no manual refetching.
+- **`GET /auth/me` is the single source of truth** for who is logged in. Route guards (`RequireAuth`, `GuestOnly`, `RequireRole`) read it from the cache. Logging out calls `api.util.resetApiState()` to drop every cached user-specific response.
+- `refetchOnFocus` re-checks the session when the tab regains focus, so an expired or revoked session is noticed.
+
+Role checks in the UI only hide pages. The API enforces every rule, so changing the client code unlocks nothing.
+
+## Run locally
+
+Requires Node.js 22 or newer and the SlotsyncApi running on port 3000 (it allows `http://localhost:5173` by default).
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+```
+
+`.env.development` sets `VITE_API_URL=http://localhost:3000`.
+
+## Scripts
+
+| Script                               | What it does                     |
+| :----------------------------------- | :------------------------------- |
+| `npm run dev`                        | Vite dev server                  |
+| `npm run build`                      | Typecheck, then production build |
+| `npm run typecheck` / `npm run lint` | Static checks                    |
+| `npm test`                           | Unit tests (Vitest)              |
+
+## Deploying
+
+Build output is the static `dist/` folder. Two ways to connect it to the API:
+
+**Option A (recommended): proxy through the frontend host.** The browser only ever talks to one origin, so the cookie is first-party and works in every browser.
+
+1. Edit `vercel.json` and replace `YOUR-API-NAME.onrender.com` with your API host.
+2. Deploy to Vercel with the default Vite settings and **do not set** `VITE_API_URL`.
+3. On the API: `COOKIE_SAMESITE=lax`.
+
+**Option B: direct cross-site calls.**
+
+1. Set `VITE_API_URL=https://your-api.example.com` at build time.
+2. On the API: `CORS_ORIGINS=https://your-frontend.example.com` and `COOKIE_SAMESITE=none`.
+3. Be aware that Safari, Brave and strict Firefox block third-party cookies, so login can fail for those users.
+
+## Project layout
+
+```text
+src/
+  services/api.ts       RTK Query API slice (all endpoints)
+  app/                  Redux store and typed hooks
+  features/toast/       toast slice
+  components/           navbar, route guards, form fields, feedback components
+  pages/                home, login, signup, dashboard (overview, apply, settings, admin)
+  lib/                  validation helpers (unit tested)
+```
