@@ -7,6 +7,9 @@ It talks to the separate **SlotsyncApi** backend over HTTP using CORS and an `Ht
 
 - Sign up, log in, log out, edit profile, change password.
 - Role-aware dashboard: customers can apply to become consultants, admins review applications and suspend or unsuspend users.
+- **Booking** (needs SlotsyncApi with the booking engine):
+  - customers and consultants: **Book a consultant** (pick consultant and service, see free slots in your own time zone, confirm) and **My bookings** (upcoming, past, cancel),
+  - consultants: **My services** (name and duration) and **Availability** (a time zone plus weekly working hours with several ranges per day).
 - Light and dark theme, responsive layout, form validation, toasts, loading skeletons.
 
 ## How the API integration works (RTK Query)
@@ -21,6 +24,14 @@ All server communication is one RTK Query API slice, `src/services/api.ts`:
 - `refetchOnFocus` re-checks the session when the tab regains focus, so an expired or revoked session is noticed.
 
 Role checks in the UI only hide pages. The API enforces every rule, so changing the client code unlocks nothing.
+
+### Time zones and booking
+
+- The API speaks UTC (ISO 8601). The slot list shows each time in **the viewer's own time zone**, and adds the consultant's local time when the two zones differ.
+- Weekly hours are edited as local wall-clock times in the consultant's chosen IANA zone, exactly as the API stores them.
+- The slot list is requested for calendar dates (the API reads them in the consultant's zone). Booking sends only the slot's `startAt`; the server decides if it is valid.
+- If someone else takes a slot first the API answers `409 SLOT_TAKEN`: the page shows the message and reloads the slots.
+- Booking or cancelling invalidates both `Bookings` and `Slots`, so the free-slot list and "My bookings" always agree.
 
 ## Run locally
 
@@ -67,5 +78,6 @@ src/
   features/toast/       toast slice
   components/           navbar, route guards, form fields, feedback components
   pages/                home, login, signup, dashboard (overview, apply, settings, admin)
-  lib/                  validation helpers (unit tested)
+  pages/dashboard/      Book, Bookings (customer/consultant), MyServices, Availability (consultant)
+  lib/                  validation and schedule/time helpers (unit tested)
 ```
