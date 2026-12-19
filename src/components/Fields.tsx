@@ -86,6 +86,46 @@ export function TextAreaField({
   );
 }
 
+export function SelectField({
+  label,
+  value,
+  onValueChange,
+  options,
+  error,
+  disabled,
+}: {
+  label: string;
+  value: string;
+  onValueChange: (v: string) => void;
+  options: { value: string; label: string }[];
+  error?: string;
+  disabled?: boolean;
+}) {
+  const id = useId();
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <select
+        id={id}
+        className="input"
+        value={value}
+        disabled={disabled}
+        aria-invalid={error ? 'true' : 'false'}
+        onChange={(e) => onValueChange(e.target.value)}
+      >
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+      <div className="field-error" role="alert">
+        {error}
+      </div>
+    </div>
+  );
+}
+
 const STRENGTH_COLORS = [
   'var(--danger)',
   'var(--danger)',

@@ -5,9 +5,10 @@ import { useAdminApplicationsQuery, useAdminUsersQuery } from '../../services/ap
 import type { Role } from '../../types';
 
 const TIPS: Record<Role, string> = {
-  customer: 'You can browse consultants and book appointments as soon as bookings go live.',
+  customer:
+    'Find a consultant under Book a consultant, pick a free slot, and manage your sessions in My bookings.',
   consultant:
-    'You are an approved consultant. Your profile and availability tools are coming next.',
+    'You are an approved consultant. Add your services, set your weekly hours under Availability, and customers can book you.',
   admin: 'You can review consultant applications and manage users from the Administration menu.',
 };
 

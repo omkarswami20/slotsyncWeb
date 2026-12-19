@@ -6,13 +6,21 @@ import { Toasts } from './components/Toasts';
 import { AdminApplicationsPage } from './pages/dashboard/AdminApplications';
 import { AdminUsersPage } from './pages/dashboard/AdminUsers';
 import { ApplyPage } from './pages/dashboard/Apply';
+import { AvailabilityPage } from './pages/dashboard/Availability';
+import { BookPage } from './pages/dashboard/Book';
+import { BookingsPage } from './pages/dashboard/Bookings';
 import { DashboardLayout } from './pages/dashboard/DashboardLayout';
+import { MyServicesPage } from './pages/dashboard/MyServices';
 import { OverviewPage } from './pages/dashboard/Overview';
 import { SettingsPage } from './pages/dashboard/Settings';
 import { HomePage } from './pages/Home';
 import { LoginPage } from './pages/Login';
 import { NotFoundPage } from './pages/NotFound';
 import { SignupPage } from './pages/Signup';
+import type { User } from './types';
+
+/** Customers and consultants can book sessions (a consultant may book other consultants). */
+const canBook = (u: User) => u.roles.includes('customer') || u.roles.includes('consultant');
 
 export default function App() {
   return (
@@ -29,6 +37,14 @@ export default function App() {
           <Route path="/dashboard" element={<DashboardLayout />}>
             <Route index element={<OverviewPage />} />
             <Route path="settings" element={<SettingsPage />} />
+            <Route element={<RequireRole allow={canBook} />}>
+              <Route path="book" element={<BookPage />} />
+              <Route path="bookings" element={<BookingsPage />} />
+            </Route>
+            <Route element={<RequireRole allow={(u) => u.roles.includes('consultant')} />}>
+              <Route path="services" element={<MyServicesPage />} />
+              <Route path="availability" element={<AvailabilityPage />} />
+            </Route>
             <Route
               element={
                 <RequireRole

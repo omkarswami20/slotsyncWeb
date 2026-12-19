@@ -843,3 +843,77 @@ td .muted {
     padding: 24px;
   }
 }
+
+/* ---------- Booking ---------- */
+button.slot {
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: inherit;
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
+}
+button.slot:hover {
+  border-color: var(--brand);
+}
+button.slot:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+.day-group {
+  display: grid;
+  gap: 10px;
+}
+.day-group h3 {
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+.confirm-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--brand);
+  background: color-mix(in srgb, var(--brand) 8%, var(--surface));
+}
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.rule-day {
+  display: grid;
+  grid-template-columns: 110px 1fr auto;
+  gap: 12px;
+  align-items: start;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.rule-list {
+  display: grid;
+  gap: 8px;
+}
+.rule-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rule-row .input {
+  width: auto;
+  padding: 8px 10px;
+}
+select.input {
+  appearance: auto;
+}
+@media (max-width: 640px) {
+  .rule-day {
+    grid-template-columns: 1fr;
+  }
+}

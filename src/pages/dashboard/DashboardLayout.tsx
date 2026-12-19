@@ -12,6 +12,18 @@ interface NavItem {
 
 function navFor(user: User): { links: NavItem[]; admin: NavItem[] } {
   const links: NavItem[] = [{ to: '/dashboard', icon: '🏠', label: 'Overview', end: true }];
+  if (user.roles.includes('customer') || user.roles.includes('consultant')) {
+    links.push(
+      { to: '/dashboard/book', icon: '📅', label: 'Book a consultant' },
+      { to: '/dashboard/bookings', icon: '🗓️', label: 'My bookings' },
+    );
+  }
+  if (user.roles.includes('consultant')) {
+    links.push(
+      { to: '/dashboard/services', icon: '🧩', label: 'My services' },
+      { to: '/dashboard/availability', icon: '⏰', label: 'Availability' },
+    );
+  }
   if (user.roles.includes('customer') && !user.roles.includes('consultant')) {
     links.push({
       to: '/dashboard/apply',
