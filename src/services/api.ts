@@ -5,7 +5,19 @@ import {
   type FetchArgs,
   type FetchBaseQueryError,
 } from '@reduxjs/toolkit/query/react';
-import type { Application, ApiError, ApplicationStatus, User, UsersPage } from '../types';
+import type {
+  ApiError,
+  Application,
+  ApplicationStatus,
+  Booking,
+  CatalogConsultant,
+  Schedule,
+  Service,
+  SlotList,
+  SlotsQuery,
+  User,
+  UsersPage,
+} from '../types';
 
 // The API lives on its own origin. An empty VITE_API_URL means "same origin" (e.g. behind a proxy).
 const API_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '');
@@ -60,7 +72,17 @@ const baseQuery: BaseQueryFn<string | FetchArgs, unknown, ApiError> = async (
 export const api = createApi({
   reducerPath: 'api',
   baseQuery,
-  tagTypes: ['Me', 'Users', 'MyApplications', 'Applications'],
+  tagTypes: [
+    'Me',
+    'Users',
+    'MyApplications',
+    'Applications',
+    'Services',
+    'Catalog',
+    'Schedule',
+    'Slots',
+    'Bookings',
+  ],
   refetchOnFocus: true, // re-check the session when the tab regains focus
   refetchOnReconnect: true,
   endpoints: (build) => ({
@@ -104,6 +126,56 @@ export const api = createApi({
       }),
       transformResponse: (r: { application: Application }) => r.application,
       invalidatesTags: ['MyApplications', 'Applications'],
+    }),
+
+    /* ---------- consultant: services and weekly availability ---------- */
+    myServices: build.query<Service[], void>({
+      query: () => '/services/mine',
+      transformResponse: (r: { services: Service[] }) => r.services,
+      providesTags: ['Services'],
+    }),
+    createService: build.mutation<Service, { name: string; durationMinutes: number }>({
+      query: (body) => ({ url: '/services', method: 'POST', body }),
+      transformResponse: (r: { service: Service }) => r.service,
+      invalidatesTags: ['Services', 'Catalog'],
+    }),
+    deactivateService: build.mutation<void, string>({
+      query: (id) => ({ url: `/services/${id}`, method: 'DELETE' }),
+      invalidatesTags: ['Services', 'Catalog', 'Slots'],
+    }),
+    mySchedule: build.query<Schedule, void>({
+      query: () => '/availability/mine',
+      providesTags: ['Schedule'],
+    }),
+    saveSchedule: build.mutation<Schedule, Schedule & { timezone: string }>({
+      query: (body) => ({ url: '/availability/mine', method: 'PUT', body }),
+      invalidatesTags: ['Schedule', 'Slots'],
+    }),
+
+    /* ---------- booking ---------- */
+    catalog: build.query<CatalogConsultant[], void>({
+      query: () => '/services/catalog',
+      transformResponse: (r: { consultants: CatalogConsultant[] }) => r.consultants,
+      providesTags: ['Catalog'],
+    }),
+    slots: build.query<SlotList, SlotsQuery>({
+      query: (q) => ({ url: '/bookings/slots', params: q }),
+      providesTags: ['Slots'],
+    }),
+    myBookings: build.query<Booking[], void>({
+      query: () => '/bookings',
+      transformResponse: (r: { bookings: Booking[] }) => r.bookings,
+      providesTags: ['Bookings'],
+    }),
+    book: build.mutation<Booking, { serviceId: string; startAt: string }>({
+      query: (body) => ({ url: '/bookings', method: 'POST', body }),
+      transformResponse: (r: { booking: Booking }) => r.booking,
+      invalidatesTags: ['Bookings', 'Slots'],
+    }),
+    cancelBooking: build.mutation<Booking, string>({
+      query: (id) => ({ url: `/bookings/${id}/cancel`, method: 'POST' }),
+      transformResponse: (r: { booking: Booking }) => r.booking,
+      invalidatesTags: ['Bookings', 'Slots'],
     }),
 
     /* ---------- admin ---------- */
@@ -153,6 +225,16 @@ export const {
   useChangePasswordMutation,
   useMyApplicationsQuery,
   useApplyMutation,
+  useMyServicesQuery,
+  useCreateServiceMutation,
+  useDeactivateServiceMutation,
+  useMyScheduleQuery,
+  useSaveScheduleMutation,
+  useCatalogQuery,
+  useSlotsQuery,
+  useMyBookingsQuery,
+  useBookMutation,
+  useCancelBookingMutation,
   useAdminUsersQuery,
   useSuspendUserMutation,
   useUnsuspendUserMutation,

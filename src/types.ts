@@ -29,6 +29,62 @@ export interface UsersPage {
   limit: number;
 }
 
+export interface Service {
+  id: string;
+  consultantId: string;
+  name: string;
+  durationMinutes: number;
+  active: boolean;
+}
+
+export interface CatalogConsultant {
+  id: string;
+  fullName: string;
+  services: Service[];
+}
+
+/** One weekly availability rule. Times are local wall-clock "HH:MM" in the consultant's zone. */
+export interface Rule {
+  weekday: number; // 0 = Sunday ... 6 = Saturday
+  start: string;
+  end: string;
+}
+
+export interface Schedule {
+  timezone: string | null; // null until the consultant first saves a schedule
+  rules: Rule[];
+}
+
+export interface Slot {
+  startAt: string; // ISO 8601 UTC
+  endAt: string;
+}
+
+export interface SlotList {
+  timezone: string | null;
+  slots: Slot[];
+}
+
+export interface SlotsQuery {
+  consultantId: string;
+  serviceId: string;
+  from: string; // YYYY-MM-DD, calendar date in the consultant's zone
+  to: string;
+}
+
+export type BookingStatus = 'confirmed' | 'cancelled';
+
+export interface Booking {
+  id: string;
+  consultant: { id: string; fullName: string };
+  customer: { id: string; fullName: string };
+  service: { id: string; name: string; durationMinutes: number };
+  startAt: string;
+  endAt: string;
+  status: BookingStatus;
+  cancelledAt: string | null;
+}
+
 /** Normalised error shape produced by our base query. */
 export interface ApiError {
   status: number; // 0 = network error
