@@ -5,3 +5,7 @@ dist/
 *.log
 .DS_Store
 .env
+
+# Local context for AI tools: kept on this machine only
+.claude/
+CLAUDE.md
