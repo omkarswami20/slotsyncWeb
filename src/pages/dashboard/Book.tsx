@@ -3,6 +3,8 @@ import { useToast } from '../../app/hooks';
 import { EmptyCard, ErrorCard, PageHead, SkeletonCard } from '../../components/Feedback';
 import { SelectField, TextField } from '../../components/Fields';
 import { useCurrentUser } from '../../components/RouteGuards';
+import { ServiceGrid } from '../../components/ServiceGrid';
+import { formatMoney } from '../../lib/money';
 import {
   addDays,
   browserTimeZone,
@@ -66,17 +68,13 @@ export function BookPage() {
     { skip: !consultant || !service },
   );
 
-  function chooseConsultant(id: string) {
-    setConsultantId(id);
-    setServiceId(consultants.find((c) => c.id === id)?.services[0]?.id ?? '');
-    setPicked(null);
-  }
-
   function chooseService(id: string) {
     setServiceId(id);
     setPicked(null);
     const owner = consultants.find((c) => c.services.some((s) => s.id === id));
     if (owner) setConsultantId(owner.id);
+    // Bring the free slots into view once they are rendered.
+    setTimeout(() => document.getElementById('slots')?.scrollIntoView({ behavior: 'smooth' }), 150);
   }
 
   async function search(event: React.FormEvent) {
@@ -122,7 +120,7 @@ export function BookPage() {
     <>
       <PageHead
         title="Book a consultant"
-        subtitle="Pick a consultant and a service, then choose a free time slot."
+        subtitle="Search in your own words or pick a card, then choose a free time."
       />
 
       {catalog.isLoading && <SkeletonCard />}
@@ -175,33 +173,11 @@ export function BookPage() {
       )}
 
       {consultants.length > 0 && (
+        <ServiceGrid consultants={consultants} selectedId={serviceId} onSelect={chooseService} />
+      )}
+
+      {consultants.length > 0 && (
         <div className="card">
-          <div className="grid-2">
-            <SelectField
-              label="Consultant"
-              value={consultantId}
-              onValueChange={chooseConsultant}
-              options={[
-                { value: '', label: 'Choose a consultant…' },
-                ...consultants.map((c) => ({ value: c.id, label: c.fullName })),
-              ]}
-            />
-            <SelectField
-              label="Service"
-              value={serviceId}
-              onValueChange={chooseService}
-              options={[
-                { value: '', label: 'Choose a service…' },
-                // Without a consultant, every service is offered and picking one fills them in.
-                ...(consultant ? [consultant] : consultants).flatMap((c) =>
-                  c.services.map((s) => ({
-                    value: s.id,
-                    label: `${s.name} (${s.durationMinutes} min)${consultant ? '' : ` — ${c.fullName}`}`,
-                  })),
-                ),
-              ]}
-            />
-          </div>
           <SelectField
             label="Show slots for"
             disabled={wanted.date !== null}
@@ -216,14 +192,14 @@ export function BookPage() {
       )}
 
       {consultant && service && (
-        <div className="card stack">
+        <div className="card stack" id="slots">
           <div>
             <h2>
               {service.name} with {consultant.fullName}
             </h2>
             <p className="sub">
-              {service.durationMinutes} minutes. Times are shown in your time zone (
-              {browserTimeZone()}).
+              {formatMoney(service.priceInr)} · {service.durationMinutes} minutes. Times are shown
+              in your time zone ({browserTimeZone()}).
               {consultantTz && consultantTz !== browserTimeZone() && (
                 <> The consultant works in {consultantTz}.</>
               )}
@@ -262,7 +238,8 @@ export function BookPage() {
               <div>
                 <strong>{formatDateTime(picked.startAt)}</strong>
                 <div className="hint">
-                  {service.name} with {consultant.fullName}
+                  {service.name} with {consultant.fullName} ·{' '}
+                  <strong>{formatMoney(service.priceInr)}</strong>
                   {consultantTz && consultantTz !== browserTimeZone() && (
                     <> (their time: {formatTime(picked.startAt, consultantTz)})</>
                   )}

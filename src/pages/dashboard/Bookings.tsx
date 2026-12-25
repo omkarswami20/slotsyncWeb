@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useToast } from '../../app/hooks';
 import { EmptyCard, ErrorCard, PageHead, SkeletonCard } from '../../components/Feedback';
 import { useCurrentUser } from '../../components/RouteGuards';
+import { formatMoney } from '../../lib/money';
 import { formatDateTime } from '../../lib/schedule';
 import { useCancelBookingMutation, useMyBookingsQuery } from '../../services/api';
 import { errorMessage, type Booking } from '../../types';
@@ -40,7 +41,16 @@ function BookingCard({ booking, upcoming }: { booking: Booking; upcoming: boolea
         </span>
       </header>
       <div className="row-actions" style={{ justifyContent: 'space-between' }}>
-        <strong>{formatDateTime(booking.startAt)}</strong>
+        <div>
+          <strong>{formatDateTime(booking.startAt)}</strong>
+          <div className="hint">
+            {iBooked
+              ? `Fee: ${formatMoney(booking.priceInr)}`
+              : booking.priceInr === 0
+                ? 'Free session'
+                : `Fee ${formatMoney(booking.priceInr)} − platform ${formatMoney(booking.commissionInr ?? 0)} = you get ${formatMoney(booking.earningsInr ?? 0)}`}
+          </div>
+        </div>
         {upcoming && (
           <button
             type="button"

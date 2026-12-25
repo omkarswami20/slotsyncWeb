@@ -23,9 +23,8 @@ import type { User } from './types';
 // The same rules as the API: booking needs a customer account.
 const canBook = (u: User) => u.roles.includes('customer');
 const hasBookings = (u: User) => canBook(u) || u.roles.includes('consultant');
-const canApply = (u: User) =>
-  (u.roles.includes('customer') || u.roles.includes('applicant')) &&
-  !u.roles.includes('consultant');
+// Consultants register on their own page, so only a waiting applicant sees the application.
+const canApply = (u: User) => u.roles.includes('applicant');
 
 export default function App() {
   return (

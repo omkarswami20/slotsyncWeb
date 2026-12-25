@@ -145,7 +145,10 @@ export const api = createApi({
       transformResponse: (r: { services: Service[] }) => r.services,
       providesTags: ['Services'],
     }),
-    createService: build.mutation<Service, { name: string; durationMinutes: number }>({
+    createService: build.mutation<
+      Service,
+      { name: string; durationMinutes: number; priceInr: number }
+    >({
       query: (body) => ({ url: '/services', method: 'POST', body }),
       transformResponse: (r: { service: Service }) => r.service,
       invalidatesTags: ['Services', 'Catalog'],
@@ -175,6 +178,13 @@ export const api = createApi({
     slots: build.query<SlotList, SlotsQuery>({
       query: (q) => ({ url: '/bookings/slots', params: q }),
       providesTags: ['Slots'],
+    }),
+    platformEarnings: build.query<
+      { bookings: number; grossInr: number; commissionInr: number },
+      void
+    >({
+      query: () => '/bookings/platform-earnings',
+      providesTags: ['Bookings'],
     }),
     myBookings: build.query<Booking[], void>({
       query: () => '/bookings',
@@ -249,6 +259,7 @@ export const {
   useSlotsQuery,
   useParseBookingRequestMutation,
   useMyBookingsQuery,
+  usePlatformEarningsQuery,
   useBookMutation,
   useCancelBookingMutation,
   useAdminUsersQuery,

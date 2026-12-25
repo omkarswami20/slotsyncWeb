@@ -34,6 +34,7 @@ export interface Service {
   consultantId: string;
   name: string;
   durationMinutes: number;
+  priceInr: number;
   active: boolean;
 }
 
@@ -83,6 +84,10 @@ export interface Booking {
   endAt: string;
   status: BookingStatus;
   cancelledAt: string | null;
+  priceInr: number;
+  /** Sent to the consultant of the booking only. */
+  commissionInr?: number;
+  earningsInr?: number;
 }
 
 export type PartOfDay = 'morning' | 'afternoon' | 'evening';

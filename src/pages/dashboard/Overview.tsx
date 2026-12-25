@@ -1,7 +1,12 @@
 import { Link } from 'react-router-dom';
 import { PageHead } from '../../components/Feedback';
 import { useCurrentUser } from '../../components/RouteGuards';
-import { useAdminApplicationsQuery, useAdminUsersQuery } from '../../services/api';
+import { formatMoney } from '../../lib/money';
+import {
+  useAdminApplicationsQuery,
+  useAdminUsersQuery,
+  usePlatformEarningsQuery,
+} from '../../services/api';
 import type { Role } from '../../types';
 
 const TIPS: Record<Role, string> = {
@@ -29,8 +34,19 @@ export function RoleBadges({ roles }: { roles: Role[] }) {
 function AdminStats() {
   const users = useAdminUsersQuery({ page: 1, limit: 1 });
   const pending = useAdminApplicationsQuery('pending');
+  const earnings = usePlatformEarningsQuery();
   return (
     <div className="grid-2">
+      <div className="card stat">
+        <div className="label">Your commission</div>
+        <div className="value">
+          {earnings.data ? formatMoney(earnings.data.commissionInr) : '–'}
+        </div>
+      </div>
+      <div className="card stat">
+        <div className="label">Booked value ({earnings.data?.bookings ?? 0} sessions)</div>
+        <div className="value">{earnings.data ? formatMoney(earnings.data.grossInr) : '–'}</div>
+      </div>
       <div className="card stat">
         <div className="label">Total users</div>
         <div className="value">{users.data?.total ?? '–'}</div>

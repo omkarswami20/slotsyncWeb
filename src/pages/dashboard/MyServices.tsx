@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useToast } from '../../app/hooks';
 import { EmptyCard, ErrorCard, PageHead, SkeletonCard } from '../../components/Feedback';
 import { SelectField, SubmitButton, TextField } from '../../components/Fields';
+import { formatMoney } from '../../lib/money';
 import {
   useCreateServiceMutation,
   useDeactivateServiceMutation,
@@ -33,7 +34,9 @@ function ServiceCard({ service }: { service: Service }) {
       <header>
         <div>
           <strong>{service.name}</strong>
-          <div className="hint">{service.durationMinutes} minutes</div>
+          <div className="hint">
+            {service.durationMinutes} minutes · {formatMoney(service.priceInr)}
+          </div>
         </div>
         <span className={`badge ${service.active ? 'active' : 'suspended'}`}>
           {service.active ? 'active' : 'inactive'}
@@ -61,14 +64,23 @@ export function MyServicesPage() {
   const toast = useToast();
   const [name, setName] = useState('');
   const [duration, setDuration] = useState('60');
+  const [price, setPrice] = useState('500');
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     if (name.trim().length < 2) return setErrors({ name: 'Enter a name (at least 2 characters).' });
+    const priceInr = Number(price);
+    if (!Number.isInteger(priceInr) || priceInr < 0 || priceInr > 100000) {
+      return setErrors({ priceInr: 'Enter a fee in whole rupees, 0 to 100000.' });
+    }
     setErrors({});
     try {
-      await create({ name: name.trim(), durationMinutes: Number(duration) }).unwrap();
+      await create({
+        name: name.trim(),
+        durationMinutes: Number(duration),
+        priceInr,
+      }).unwrap();
       toast('success', 'Service added.');
       setName('');
     } catch (err) {
@@ -99,6 +111,20 @@ export function MyServicesPage() {
             onValueChange={setDuration}
             options={DURATIONS}
             error={errors.durationMinutes}
+          />
+          <TextField
+            label="Your fee (₹)"
+            type="number"
+            min={0}
+            step={1}
+            value={price}
+            error={errors.priceInr}
+            hint={
+              Number(price) > 0
+                ? `You receive ${formatMoney(Math.round(Number(price) * 98) / 100)} after the 2% platform fee.`
+                : 'A fee of 0 is shown as Free.'
+            }
+            onValueChange={setPrice}
           />
           <SubmitButton busy={isLoading}>Add service</SubmitButton>
         </form>

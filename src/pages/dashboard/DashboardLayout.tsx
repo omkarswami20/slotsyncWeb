@@ -26,8 +26,6 @@ function navFor(user: User): { links: NavItem[]; admin: NavItem[] } {
   }
   if (user.roles.includes('applicant')) {
     links.push({ to: '/dashboard/apply', icon: '🎓', label: 'My application' });
-  } else if (user.roles.includes('customer') && !user.roles.includes('consultant')) {
-    links.push({ to: '/dashboard/apply', icon: '🎓', label: 'Become a consultant' });
   }
   links.push({ to: '/dashboard/settings', icon: '⚙️', label: 'Settings' });
   const admin: NavItem[] = user.roles.includes('admin')
