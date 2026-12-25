@@ -50,9 +50,6 @@ export function HomePage() {
               <Link className="btn btn-outline btn-lg" to="/consultant/signup">
                 Join as a consultant
               </Link>
-              <Link className="btn btn-ghost btn-lg" to="/login">
-                Log in
-              </Link>
             </>
           )}
         </div>
