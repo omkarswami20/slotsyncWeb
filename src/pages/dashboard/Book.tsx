@@ -127,6 +127,10 @@ export function BookPage() {
 
       {consultants.length > 0 && (
         <form className="card stack" onSubmit={search}>
+          <div>
+            <h2>✨ AI search</h2>
+            <p className="sub">Type in your own words, in English or Hinglish. AI finds the slots.</p>
+          </div>
           <TextField
             label="Describe what you need"
             value={text}
