@@ -192,6 +192,7 @@ export function BookPage() {
           </div>
           <SelectField
             label="Show slots for"
+            disabled={wanted.date !== null}
             value={String(days)}
             onValueChange={(v) => {
               setDays(Number(v));
