@@ -25,6 +25,10 @@ All server communication is one RTK Query API slice, `src/services/api.ts`:
 
 Role checks in the UI only hide pages. The API enforces every rule, so changing the client code unlocks nothing.
 
+### AI search
+
+Type "mock interview tomorrow evening" on **Book a consultant**. The API reads the sentence and the page shows the matching free slots. You still pick and confirm the slot yourself. It needs the AI settings on the API.
+
 ### Time zones and booking
 
 - The API speaks UTC (ISO 8601). The slot list shows each time in **the viewer's own time zone**, and adds the consultant's local time when the two zones differ.

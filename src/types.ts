@@ -85,6 +85,16 @@ export interface Booking {
   cancelledAt: string | null;
 }
 
+export type PartOfDay = 'morning' | 'afternoon' | 'evening';
+
+/** What the API understood from a typed request. Anything it could not tell is null. */
+export interface ParsedRequest {
+  date: string | null; // YYYY-MM-DD in the viewer's calendar
+  partOfDay: PartOfDay | null;
+  consultantId: string | null;
+  serviceId: string | null;
+}
+
 /** Normalised error shape produced by our base query. */
 export interface ApiError {
   status: number; // 0 = network error

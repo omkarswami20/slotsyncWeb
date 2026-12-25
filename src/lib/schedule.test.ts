@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, groupByDay, sortRules, toDateInput, toMinutes, validateRules } from './schedule';
+import {
+  addDays,
+  groupByDay,
+  sortRules,
+  toDateInput,
+  toMinutes,
+  validateRules,
+  filterSlots,
+} from './schedule';
 
 describe('toMinutes', () => {
   it('parses clock times', () => {
@@ -70,5 +78,20 @@ describe('helpers', () => {
       { startAt: at(9, 22), endAt: at(10, 22) },
     ]);
     expect(groups.map((g) => g.slots.length)).toEqual([2, 1]);
+  });
+});
+
+describe('filterSlots', () => {
+  // Built from local times, so the test holds in any time zone.
+  const at = (day: number, hour: number) => ({
+    startAt: new Date(2030, 0, day, hour).toISOString(),
+    endAt: new Date(2030, 0, day, hour + 1).toISOString(),
+  });
+  const slots = [at(1, 10), at(1, 18), at(2, 18)];
+
+  it('keeps the wanted day and part of the day', () => {
+    expect(filterSlots(slots, '2030-01-01', 'evening')).toEqual([slots[1]]);
+    expect(filterSlots(slots, null, 'evening')).toEqual([slots[1], slots[2]]);
+    expect(filterSlots(slots, null, null)).toEqual(slots);
   });
 });

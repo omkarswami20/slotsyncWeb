@@ -1,4 +1,4 @@
-import type { Rule, Slot } from '../types';
+import type { PartOfDay, Rule, Slot } from '../types';
 
 export const WEEKDAYS = [
   'Sunday',
@@ -94,4 +94,18 @@ export function allTimeZones(): string[] {
 
 export function browserTimeZone(): string {
   return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+}
+
+/** Keeps the slots on that day and part of the day, both in the viewer's own time zone. */
+export function filterSlots(
+  slots: Slot[],
+  date: string | null,
+  partOfDay: PartOfDay | null,
+): Slot[] {
+  return slots.filter((slot) => {
+    const start = new Date(slot.startAt);
+    const hour = start.getHours();
+    const part = hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening';
+    return (!date || toDateInput(start) === date) && (!partOfDay || part === partOfDay);
+  });
 }

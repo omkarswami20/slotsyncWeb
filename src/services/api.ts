@@ -12,6 +12,7 @@ import type {
   Booking,
   CatalogConsultant,
   Schedule,
+  ParsedRequest,
   Service,
   SlotList,
   SlotsQuery,
@@ -160,6 +161,9 @@ export const api = createApi({
       transformResponse: (r: { consultants: CatalogConsultant[] }) => r.consultants,
       providesTags: ['Catalog'],
     }),
+    parseBookingRequest: build.mutation<ParsedRequest, { text: string; timeZone: string }>({
+      query: (body) => ({ url: '/ai/parse-booking-request', method: 'POST', body }),
+    }),
     slots: build.query<SlotList, SlotsQuery>({
       query: (q) => ({ url: '/bookings/slots', params: q }),
       providesTags: ['Slots'],
@@ -234,6 +238,7 @@ export const {
   useSaveScheduleMutation,
   useCatalogQuery,
   useSlotsQuery,
+  useParseBookingRequestMutation,
   useMyBookingsQuery,
   useBookMutation,
   useCancelBookingMutation,

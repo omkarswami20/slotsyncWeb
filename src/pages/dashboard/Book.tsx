@@ -1,18 +1,24 @@
 import { useMemo, useState } from 'react';
 import { useToast } from '../../app/hooks';
 import { EmptyCard, ErrorCard, PageHead, SkeletonCard } from '../../components/Feedback';
-import { SelectField } from '../../components/Fields';
+import { SelectField, TextField } from '../../components/Fields';
 import { useCurrentUser } from '../../components/RouteGuards';
 import {
   addDays,
   browserTimeZone,
+  filterSlots,
   formatDateTime,
   formatTime,
   groupByDay,
   toDateInput,
 } from '../../lib/schedule';
-import { useBookMutation, useCatalogQuery, useSlotsQuery } from '../../services/api';
-import { errorMessage, isApiError, type Slot } from '../../types';
+import {
+  useBookMutation,
+  useCatalogQuery,
+  useParseBookingRequestMutation,
+  useSlotsQuery,
+} from '../../services/api';
+import { errorMessage, isApiError, type PartOfDay, type Slot } from '../../types';
 
 const RANGES = [
   { value: '7', label: 'Next 7 days' },
@@ -30,6 +36,12 @@ export function BookPage() {
   const [serviceId, setServiceId] = useState('');
   const [days, setDays] = useState(7);
   const [picked, setPicked] = useState<Slot | null>(null);
+  const [parse, { isLoading: searching }] = useParseBookingRequestMutation();
+  const [text, setText] = useState('');
+  const [wanted, setWanted] = useState<{ date: string | null; partOfDay: PartOfDay | null }>({
+    date: null,
+    partOfDay: null,
+  });
 
   // You cannot book yourself, so a consultant does not see their own services here.
   const consultants = useMemo(
@@ -40,9 +52,14 @@ export function BookPage() {
   const service = consultant?.services.find((s) => s.id === serviceId);
 
   const range = useMemo(() => {
+    // A wanted day is asked with one day on each side: the API reads dates in the consultant's zone.
+    if (wanted.date) {
+      const day = new Date(`${wanted.date}T12:00:00`);
+      return { from: toDateInput(addDays(day, -1)), to: toDateInput(addDays(day, 1)) };
+    }
     const today = new Date();
     return { from: toDateInput(today), to: toDateInput(addDays(today, days - 1)) };
-  }, [days]);
+  }, [days, wanted.date]);
 
   const slots = useSlotsQuery(
     { consultantId, serviceId, ...range },
@@ -53,6 +70,23 @@ export function BookPage() {
     setConsultantId(id);
     setServiceId(consultants.find((c) => c.id === id)?.services[0]?.id ?? '');
     setPicked(null);
+  }
+
+  async function search(event: React.FormEvent) {
+    event.preventDefault();
+    try {
+      const found = await parse({ text, timeZone: browserTimeZone() }).unwrap();
+      setWanted({ date: found.date, partOfDay: found.partOfDay });
+      setPicked(null);
+      if (found.consultantId && found.serviceId) {
+        setConsultantId(found.consultantId);
+        setServiceId(found.serviceId);
+      } else {
+        toast('error', 'I could not tell which service you mean. Choose it below.');
+      }
+    } catch (err) {
+      toast('error', errorMessage(err, 'Could not search right now.'));
+    }
   }
 
   async function confirm() {
@@ -74,7 +108,7 @@ export function BookPage() {
   }
 
   const consultantTz = slots.data?.timezone ?? null;
-  const groups = groupByDay(slots.data?.slots ?? []);
+  const groups = groupByDay(filterSlots(slots.data?.slots ?? [], wanted.date, wanted.partOfDay));
 
   return (
     <>
@@ -89,6 +123,41 @@ export function BookPage() {
         <EmptyCard icon="🧑‍🏫">
           No consultants are bookable yet. Consultants appear here once they publish a service.
         </EmptyCard>
+      )}
+
+      {consultants.length > 0 && (
+        <form className="card stack" onSubmit={search}>
+          <TextField
+            label="Describe what you need"
+            value={text}
+            maxLength={200}
+            placeholder="Mock interview tomorrow evening"
+            onValueChange={setText}
+          />
+          <div className="row-actions">
+            <button
+              type="submit"
+              className="btn btn-primary btn-sm"
+              disabled={searching || text.trim().length < 3}
+            >
+              {searching ? 'Searching…' : 'Find slots'}
+            </button>
+            {(wanted.date || wanted.partOfDay) && (
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => setWanted({ date: null, partOfDay: null })}
+              >
+                Show all slots
+              </button>
+            )}
+          </div>
+          {(wanted.date || wanted.partOfDay) && (
+            <p className="hint" role="status">
+              Showing {wanted.date ?? 'any day'}, {wanted.partOfDay ?? 'any time'}.
+            </p>
+          )}
+        </form>
       )}
 
       {consultants.length > 0 && (
