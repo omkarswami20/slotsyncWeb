@@ -15,8 +15,8 @@ const FEATURES: [string, string, string][] = [
   ['⚡', 'Fast and simple', 'Create an account in seconds and start exploring right away.'],
   [
     '🗓️',
-    'Booking is coming soon',
-    'Conflict-free slot booking across time zones is the next feature on the roadmap.',
+    'Conflict-free booking',
+    'Pick a free slot in your own time zone. Two people can never book the same one.',
   ],
 ];
 
@@ -47,7 +47,10 @@ export function HomePage() {
               <Link className="btn btn-primary btn-lg" to="/signup">
                 Get started free
               </Link>
-              <Link className="btn btn-outline btn-lg" to="/login">
+              <Link className="btn btn-outline btn-lg" to="/consultant/signup">
+                Join as a consultant
+              </Link>
+              <Link className="btn btn-ghost btn-lg" to="/login">
                 Log in
               </Link>
             </>

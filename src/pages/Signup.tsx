@@ -98,6 +98,9 @@ export function SignupPage() {
         <p className="auth-foot">
           Already have an account? <Link to="/login">Log in</Link>
         </p>
+        <p className="auth-foot">
+          Are you a consultant? <Link to="/consultant/signup">Register here</Link>
+        </p>
       </div>
     </main>
   );

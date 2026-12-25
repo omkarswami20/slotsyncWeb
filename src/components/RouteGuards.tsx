@@ -20,7 +20,11 @@ export function RequireAuth() {
 export function GuestOnly() {
   const { data: user, isLoading } = useGetMeQuery();
   if (isLoading) return <PageLoading />;
-  if (user) return <Navigate to="/dashboard" replace />;
+  if (user) {
+    // A new consultant goes straight to their application.
+    const home = user.roles.includes('applicant') ? '/dashboard/apply' : '/dashboard';
+    return <Navigate to={home} replace />;
+  }
   return <Outlet />;
 }
 

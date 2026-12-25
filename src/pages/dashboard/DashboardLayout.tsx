@@ -12,11 +12,11 @@ interface NavItem {
 
 function navFor(user: User): { links: NavItem[]; admin: NavItem[] } {
   const links: NavItem[] = [{ to: '/dashboard', icon: '🏠', label: 'Overview', end: true }];
+  if (user.roles.includes('customer')) {
+    links.push({ to: '/dashboard/book', icon: '📅', label: 'Book a consultant' });
+  }
   if (user.roles.includes('customer') || user.roles.includes('consultant')) {
-    links.push(
-      { to: '/dashboard/book', icon: '📅', label: 'Book a consultant' },
-      { to: '/dashboard/bookings', icon: '🗓️', label: 'My bookings' },
-    );
+    links.push({ to: '/dashboard/bookings', icon: '🗓️', label: 'My bookings' });
   }
   if (user.roles.includes('consultant')) {
     links.push(
@@ -24,12 +24,10 @@ function navFor(user: User): { links: NavItem[]; admin: NavItem[] } {
       { to: '/dashboard/availability', icon: '⏰', label: 'Availability' },
     );
   }
-  if (user.roles.includes('customer') && !user.roles.includes('consultant')) {
-    links.push({
-      to: '/dashboard/apply',
-      icon: '🎓',
-      label: 'Become a consultant',
-    });
+  if (user.roles.includes('applicant')) {
+    links.push({ to: '/dashboard/apply', icon: '🎓', label: 'My application' });
+  } else if (user.roles.includes('customer') && !user.roles.includes('consultant')) {
+    links.push({ to: '/dashboard/apply', icon: '🎓', label: 'Become a consultant' });
   }
   links.push({ to: '/dashboard/settings', icon: '⚙️', label: 'Settings' });
   const admin: NavItem[] = user.roles.includes('admin')

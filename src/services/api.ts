@@ -103,6 +103,14 @@ export const api = createApi({
       query: (body) => ({ url: '/auth/register', method: 'POST', body }),
       transformResponse: (r: { user: User }) => r.user,
     }),
+    registerConsultant: build.mutation<
+      User,
+      { fullName: string; email: string; password: string; headline: string; bio: string }
+    >({
+      query: (body) => ({ url: '/auth/register-consultant', method: 'POST', body }),
+      transformResponse: (r: { user: User }) => r.user,
+      invalidatesTags: ['MyApplications', 'Applications'],
+    }),
     logout: build.mutation<void, void>({
       query: () => ({ url: '/auth/logout', method: 'POST' }),
     }),
@@ -226,6 +234,7 @@ export const {
   useGetMeQuery,
   useLoginMutation,
   useRegisterMutation,
+  useRegisterConsultantMutation,
   useLogoutMutation,
   useUpdateProfileMutation,
   useChangePasswordMutation,

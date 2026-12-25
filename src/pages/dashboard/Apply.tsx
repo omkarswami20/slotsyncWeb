@@ -34,7 +34,7 @@ export function ApplyPage() {
     <>
       <PageHead
         title="Become a consultant"
-        subtitle="Apply to offer your expertise. An admin reviews every application."
+        subtitle="Apply, wait for an admin to approve you, then add your services and weekly hours."
       />
       <div className="card">
         <form noValidate onSubmit={onSubmit}>

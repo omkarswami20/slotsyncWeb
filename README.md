@@ -6,6 +6,7 @@ It talks to the separate **SlotsyncApi** backend over HTTP using CORS and an `Ht
 ## What it does
 
 - Sign up, log in, log out, edit profile, change password.
+- **Separate consultant registration** (`/consultant/signup`): the account stays an applicant until an admin approves it.
 - Role-aware dashboard: customers can apply to become consultants, admins review applications and suspend or unsuspend users.
 - **Booking** (needs SlotsyncApi with the booking engine):
   - customers and consultants: **Book a consultant** (pick consultant and service, see free slots in your own time zone, confirm) and **My bookings** (upcoming, past, cancel),

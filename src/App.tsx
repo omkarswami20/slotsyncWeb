@@ -13,14 +13,19 @@ import { DashboardLayout } from './pages/dashboard/DashboardLayout';
 import { MyServicesPage } from './pages/dashboard/MyServices';
 import { OverviewPage } from './pages/dashboard/Overview';
 import { SettingsPage } from './pages/dashboard/Settings';
+import { ConsultantSignupPage } from './pages/ConsultantSignup';
 import { HomePage } from './pages/Home';
 import { LoginPage } from './pages/Login';
 import { NotFoundPage } from './pages/NotFound';
 import { SignupPage } from './pages/Signup';
 import type { User } from './types';
 
-/** Customers and consultants can book sessions (a consultant may book other consultants). */
-const canBook = (u: User) => u.roles.includes('customer') || u.roles.includes('consultant');
+// The same rules as the API: booking needs a customer account.
+const canBook = (u: User) => u.roles.includes('customer');
+const hasBookings = (u: User) => canBook(u) || u.roles.includes('consultant');
+const canApply = (u: User) =>
+  (u.roles.includes('customer') || u.roles.includes('applicant')) &&
+  !u.roles.includes('consultant');
 
 export default function App() {
   return (
@@ -31,6 +36,7 @@ export default function App() {
         <Route element={<GuestOnly />}>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignupPage />} />
+          <Route path="/consultant/signup" element={<ConsultantSignupPage />} />
         </Route>
 
         <Route element={<RequireAuth />}>
@@ -39,19 +45,15 @@ export default function App() {
             <Route path="settings" element={<SettingsPage />} />
             <Route element={<RequireRole allow={canBook} />}>
               <Route path="book" element={<BookPage />} />
+            </Route>
+            <Route element={<RequireRole allow={hasBookings} />}>
               <Route path="bookings" element={<BookingsPage />} />
             </Route>
             <Route element={<RequireRole allow={(u) => u.roles.includes('consultant')} />}>
               <Route path="services" element={<MyServicesPage />} />
               <Route path="availability" element={<AvailabilityPage />} />
             </Route>
-            <Route
-              element={
-                <RequireRole
-                  allow={(u) => u.roles.includes('customer') && !u.roles.includes('consultant')}
-                />
-              }
-            >
+            <Route element={<RequireRole allow={canApply} />}>
               <Route path="apply" element={<ApplyPage />} />
             </Route>
             <Route element={<RequireRole allow={(u) => u.roles.includes('admin')} />}>

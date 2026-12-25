@@ -7,6 +7,8 @@ import type { Role } from '../../types';
 const TIPS: Record<Role, string> = {
   customer:
     'Find a consultant under Book a consultant, pick a free slot, and manage your sessions in My bookings.',
+  applicant:
+    'Your consultant registration is waiting for an admin. You can follow it under My application.',
   consultant:
     'You are an approved consultant. Add your services, set your weekly hours under Availability, and customers can book you.',
   admin: 'You can review consultant applications and manage users from the Administration menu.',
