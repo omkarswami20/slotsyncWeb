@@ -30,6 +30,7 @@ Role checks in the UI only hide pages. The API enforces every rule, so changing 
 - The API speaks UTC (ISO 8601). The slot list shows each time in **the viewer's own time zone**, and adds the consultant's local time when the two zones differ.
 - Weekly hours are edited as local wall-clock times in the consultant's chosen IANA zone, exactly as the API stores them.
 - The slot list is requested for calendar dates (the API reads them in the consultant's zone). Booking sends only the slot's `startAt`; the server decides if it is valid.
+- If you already have a session at that time the API answers `409 CUSTOMER_BUSY`: the page says so and you pick another slot.
 - If someone else takes a slot first the API answers `409 SLOT_TAKEN`: the page shows the message and reloads the slots.
 - Booking or cancelling invalidates both `Bookings` and `Slots`, so the free-slot list and "My bookings" always agree.
 

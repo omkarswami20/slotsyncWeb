@@ -63,6 +63,8 @@ export function BookPage() {
       setPicked(null);
     } catch (err) {
       toast('error', errorMessage(err, 'Could not book this slot.'));
+      // The customer already has a session then: clear the pick so they choose another time.
+      if (isApiError(err) && err.code === 'CUSTOMER_BUSY') setPicked(null);
       // Someone else may have taken it (or it changed): show the fresh list.
       if (isApiError(err) && (err.code === 'SLOT_TAKEN' || err.code === 'INVALID_SLOT')) {
         setPicked(null);
