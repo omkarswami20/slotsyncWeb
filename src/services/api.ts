@@ -19,8 +19,10 @@ import type {
   UsersPage,
 } from '../types';
 
-// The API lives on its own origin. An empty VITE_API_URL means "same origin" (e.g. behind a proxy).
-const API_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '');
+// VITE_API_URL wins. Without it: the local API in development, and the same origin in a
+// production build (behind a proxy).
+const DEFAULT_API_URL = import.meta.env.DEV ? 'http://localhost:3000' : '';
+const API_URL = (import.meta.env.VITE_API_URL ?? DEFAULT_API_URL).replace(/\/$/, '');
 
 interface ErrorBody {
   error?: {

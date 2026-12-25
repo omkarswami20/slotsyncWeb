@@ -43,7 +43,7 @@ npm install
 npm run dev        # http://localhost:5173
 ```
 
-`.env.development` sets `VITE_API_URL=http://localhost:3000`.
+In development the app calls `http://localhost:3000`. To use another API, set `VITE_API_URL` (for example in an untracked `.env.local`).
 
 ## Scripts
 
