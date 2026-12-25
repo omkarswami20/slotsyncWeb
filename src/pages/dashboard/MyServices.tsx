@@ -60,6 +60,8 @@ function ServiceCard({ service }: { service: Service }) {
 
 export function MyServicesPage() {
   const services = useMyServicesQuery();
+  const list = services.data?.services;
+  const rate = services.data?.commissionPercent;
   const [create, { isLoading }] = useCreateServiceMutation();
   const toast = useToast();
   const [name, setName] = useState('');
@@ -120,9 +122,11 @@ export function MyServicesPage() {
             value={price}
             error={errors.priceInr}
             hint={
-              Number(price) > 0
-                ? `You receive ${formatMoney(Math.round(Number(price) * 98) / 100)} after the 2% platform fee.`
-                : 'A fee of 0 is shown as Free.'
+              Number(price) <= 0
+                ? 'A fee of 0 is shown as Free.'
+                : rate === undefined
+                  ? ''
+                  : `You receive ${formatMoney(Math.round(Number(price) * (100 - rate)) / 100)} after the ${rate}% platform fee.`
             }
             onValueChange={setPrice}
           />
@@ -132,12 +136,12 @@ export function MyServicesPage() {
 
       {services.isLoading && <SkeletonCard />}
       {services.isError && <ErrorCard error={services.error} />}
-      {services.data && services.data.length === 0 && (
+      {list && list.length === 0 && (
         <EmptyCard icon="🧩">You have no services yet. Add your first one above.</EmptyCard>
       )}
-      {services.data && services.data.length > 0 && (
+      {list && list.length > 0 && (
         <div className="stack">
-          {services.data.map((s) => (
+          {list.map((s) => (
             <ServiceCard key={s.id} service={s} />
           ))}
         </div>

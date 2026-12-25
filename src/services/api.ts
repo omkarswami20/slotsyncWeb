@@ -140,9 +140,8 @@ export const api = createApi({
     }),
 
     /* ---------- consultant: services and weekly availability ---------- */
-    myServices: build.query<Service[], void>({
+    myServices: build.query<{ services: Service[]; commissionPercent: number }, void>({
       query: () => '/services/mine',
-      transformResponse: (r: { services: Service[] }) => r.services,
       providesTags: ['Services'],
     }),
     createService: build.mutation<
