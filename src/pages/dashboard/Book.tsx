@@ -72,6 +72,13 @@ export function BookPage() {
     setPicked(null);
   }
 
+  function chooseService(id: string) {
+    setServiceId(id);
+    setPicked(null);
+    const owner = consultants.find((c) => c.services.some((s) => s.id === id));
+    if (owner) setConsultantId(owner.id);
+  }
+
   async function search(event: React.FormEvent) {
     event.preventDefault();
     try {
@@ -182,19 +189,17 @@ export function BookPage() {
             <SelectField
               label="Service"
               value={serviceId}
-              disabled={!consultant}
-              onValueChange={(id) => {
-                setServiceId(id);
-                setPicked(null);
-              }}
-              options={
-                consultant
-                  ? consultant.services.map((s) => ({
-                      value: s.id,
-                      label: `${s.name} (${s.durationMinutes} min)`,
-                    }))
-                  : [{ value: '', label: 'Choose a consultant first' }]
-              }
+              onValueChange={chooseService}
+              options={[
+                { value: '', label: 'Choose a service…' },
+                // Without a consultant, every service is offered and picking one fills them in.
+                ...(consultant ? [consultant] : consultants).flatMap((c) =>
+                  c.services.map((s) => ({
+                    value: s.id,
+                    label: `${s.name} (${s.durationMinutes} min)${consultant ? '' : ` — ${c.fullName}`}`,
+                  })),
+                ),
+              ]}
             />
           </div>
           <SelectField
