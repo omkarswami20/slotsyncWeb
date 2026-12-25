@@ -82,7 +82,8 @@ export function BookPage() {
         setConsultantId(found.consultantId);
         setServiceId(found.serviceId);
       } else {
-        toast('error', 'I could not tell which service you mean. Choose it below.');
+        const offered = consultants.flatMap((c) => c.services.map((x) => x.name)).slice(0, 5);
+        toast('error', `No service matches that. You can book: ${offered.join(', ')}.`);
       }
     } catch (err) {
       toast('error', errorMessage(err, 'Could not search right now.'));
@@ -129,7 +130,9 @@ export function BookPage() {
         <form className="card stack" onSubmit={search}>
           <div>
             <h2>✨ AI search</h2>
-            <p className="sub">Type in your own words, in English or Hinglish. AI finds the slots.</p>
+            <p className="sub">
+              Type in your own words, in English or Hinglish. AI finds the slots.
+            </p>
           </div>
           <TextField
             label="Describe what you need"
